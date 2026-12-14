@@ -172,6 +172,15 @@
 .info-browser img{display:block;width:100%;object-fit:cover;object-position:top;border-radius:var(--radius-xs) var(--radius-xs) 0 0;border:1px solid var(--color-border);border-bottom:0}
 .info-browser .info-ph{width:100%;border-radius:var(--radius-xs) var(--radius-xs) 0 0;border-bottom:0}
 .info-phone{position:relative;padding:10px;border-radius:46px;background:#14161B;box-shadow:0 30px 60px rgba(0,30,120,.22)}
+.info-app .info-phone img[src^="/info/app/screens/"]{--info-phone-ratio:auto}
+.info-feature-carousel{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.info-carousel-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.info-carousel-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.info-carousel-slide .info-phone{box-shadow:none}
+.info-carousel-slide .info-phone-island{display:none}
+.info-feature-carousel button{display:grid;place-items:center;width:44px;min-height:44px;border:1px solid var(--color-brand-primary);border-radius:999px;background:var(--color-surface);color:var(--color-brand-text);font-size:26px;cursor:pointer}
+.info-feature-carousel button:disabled{opacity:.35;cursor:default}
+.info-carousel-caption{grid-column:1 / -1;text-align:center;font-weight:700;color:var(--color-text-secondary)}
 .info-phone img{display:block;width:100%;object-fit:cover;object-position:top;border-radius:36px;background:var(--color-surface)}
 .info-phone .info-ph{width:100%;border-radius:36px;padding-top:64px;border:0}
 .info-phone-island{position:absolute;top:22px;left:50%;width:30%;height:24px;transform:translateX(-50%);border-radius:999px;background:#14161B}

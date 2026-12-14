@@ -1,5 +1,5 @@
 // /info-app 내용: 생활비 관리 앱 텅장관리. 근거 문서: 앱 저장소(shinds-team7/flexable-app) docs/PRD.md · FEATURES.md · ARCHITECTURE.md.
-// 화면 이미지: public/landing/app/*.webp(앱 캡처). 없는 화면은 public/info/app/ 아래 같은 이름으로 넣으면 바뀐다.
+// 화면 이미지: public/info/app/screens의 앱 캡처와 기존 시작 화면.
 import { InfoPage } from './InfoPage';
 import { Link, Node, PhoneShot, Tier } from './parts';
 import { COLLAB_FLOW, COLLAB_RULES, COURSE } from './shared';
@@ -15,10 +15,10 @@ function HeroVisual() {
         <PhoneShot src={`${A}/splash.webp`} alt="텅장관리 시작 화면" />
       </div>
       <div className="c">
-        <PhoneShot src={`${A}/home.webp`} alt="텅장관리 홈 화면(예시 데이터)" />
+        <PhoneShot src={`${P}/screens/home.webp`} alt="텅장관리 홈 화면(예시 데이터)" />
       </div>
       <div className="r">
-        <PhoneShot src={`${A}/tx.webp`} alt="텅장관리 거래 내역 화면(예시 데이터)" />
+        <PhoneShot src={`${P}/screens/transactions.webp`} alt="텅장관리 거래 내역 화면(예시 데이터)" />
       </div>
     </div>
   );
@@ -103,10 +103,10 @@ export const APP: InfoContent = {
     lead: '모든 금액 계산과 저장은 앱 서버가 하고, 앱은 결과를 그려요. 화면 숫자는 “입력한 잔액 · 기록 기준 추정”이에요.',
     frame: 'phone',
     items: [
-      { name: '초기 예산 설정', where: '첫 실행 · 마이 > 예산 설정 바꾸기', img: `${P}/screens/onboarding.webp`, head: '다섯 단계면\n내 예산이 완성돼요', desc: '잔액(생활비 · 모아둔 돈) → 수입(수입일 · 수입액 · 카드 미결제액) → 고정지출 → 매달 저축할 돈 → 완료. 거래내역서 PDF(신한은행 · KB국민은행)를 올리면 서버가 읽어 가입 전 거래를 한 번에 저장해요.', points: ['PDF · 비밀번호는 저장하지 않음', '저장된 설정은 한 화면에서 다시 고침'] },
-      { name: '오늘 쓸 수 있는 돈', where: '홈', img: `${A}/home.webp`, head: '오늘 하루 예산을\n한 숫자로', desc: '잔액에서 고정지출 · 카드 미결제액 · 저축할 돈 · 예정 지출을 먼저 떼고, 다음 수입일까지 하루 단위로 나눠요. 기록할 때마다 서버가 다시 계산하고, 수입일이 주말 · 공휴일이면 다음 평일로 봐요.', points: ['서버 계산이 최종값', '승급 게이지 · 계산 근거 보기'] },
+      { name: '초기 예산 설정', where: '첫 실행 · 마이 > 예산 설정 바꾸기', img: `${P}/screens/onboarding-1.webp`, gallery: ['잔액', '수입', '고정지출', '저축 목표', '설정 완료'].map((step, index) => ({ src: `${P}/screens/onboarding-${index + 1}.webp`, label: step })), head: '다섯 단계면\n내 예산이 완성돼요', desc: '잔액(생활비 · 모아둔 돈) → 수입(수입일 · 수입액 · 카드 미결제액) → 고정지출 → 매달 저축할 돈 → 완료. 거래내역서 PDF(신한은행 · KB국민은행)를 올리면 서버가 읽어 가입 전 거래를 한 번에 저장해요.', points: ['PDF · 비밀번호는 저장하지 않음', '저장된 설정은 한 화면에서 다시 고침'] },
+      { name: '오늘 쓸 수 있는 돈', where: '홈', img: `${P}/screens/home.webp`, head: '오늘 하루 예산을\n한 숫자로', desc: '잔액에서 고정지출 · 카드 미결제액 · 저축할 돈 · 예정 지출을 먼저 떼고, 다음 수입일까지 하루 단위로 나눠요. 기록할 때마다 서버가 다시 계산하고, 수입일이 주말 · 공휴일이면 다음 평일로 봐요.', points: ['서버 계산이 최종값', '승급 게이지 · 계산 근거 보기'] },
       { name: '요일별 생활비 배분', where: '홈 > 요일별 배분', img: `${P}/screens/weights.webp`, head: '주말에 더 쓰는 나에게\n맞춘 하루 예산', desc: '기본 · 내 기록 기준 · 주말 넉넉히 · 평일 넉넉히 프리셋을 고르거나 요일 막대를 끌어 직접 조정해요. 총 생활비는 그대로 두고 요일별 하루 예산만 다시 나눠요.' },
-      { name: '거래 기록', where: '내역 · 하단 + 버튼', img: `${A}/tx.webp`, head: '쓰는 방식 그대로\n편하게 기록해요', desc: '직접 입력, 결제내역 스크린샷, 음성 입력에 더해 카드 앱(신한 SOL페이 · 삼성 · 현대 · KB Pay · 롯데 · NH pay) 결제 알림 자동 기록과 토스 · 카카오뱅크 · 카카오페이 거래내역 스크린샷 가져오기를 지원해요. 고정지출은 날짜가 되면 자동으로 기록돼요.', points: ['알림 자동 기록은 선택 동의 · 기본 꺼짐', '스크린샷은 기기 안에서만 읽음', '가맹점 이름으로 카테고리 추정'] },
+      { name: '거래 기록', where: '내역 · 하단 + 버튼', img: `${P}/screens/transactions.webp`, head: '쓰는 방식 그대로\n편하게 기록해요', desc: '직접 입력, 결제내역 스크린샷, 음성 입력에 더해 카드 앱(신한 SOL페이 · 삼성 · 현대 · KB Pay · 롯데 · NH pay) 결제 알림 자동 기록과 토스 · 카카오뱅크 · 카카오페이 거래내역 스크린샷 가져오기를 지원해요. 고정지출은 날짜가 되면 자동으로 기록돼요.', points: ['알림 자동 기록은 선택 동의 · 기본 꺼짐', '스크린샷은 기기 안에서만 읽음', '가맹점 이름으로 카테고리 추정'] },
       { name: '소비 분석', where: '분석', img: `${P}/screens/analysis.webp`, head: '어디에 썼는지\n기간별로 한눈에', desc: '이번 달 · 이번 주 · 전체(3개월 · 6개월 · 1년) 카테고리별 · 일별 합계를 도넛과 막대로 보여 주고, 카테고리를 누르면 그 거래 목록으로 내려가요.' },
       { name: '예정 지출', where: '내역 > 예정 · 홈', img: `${P}/screens/planned.webp`, head: '다가올 약속을\n미리 예산에', desc: '미래 날짜의 지출을 등록하면 수입일 전날까지의 예정 금액을 남은 생활비에서 먼저 떼고, 그날 하루 예산에 더해요. 내역에서 눌러 따로 열린 상세 화면에서 고치고 지워요.' },
       { name: 'AI 메이트', where: '홈 > AI 메이트', img: `${P}/screens/mate.webp`, head: '내 소비를 아는\nAI 친구', desc: 'Gemini가 서버 계산 예산과 카테고리별 합계로 소비 흐름을 설명하고 아끼는 방법을 추천해요. “금요일 저녁 술약속”이라고 말하면 지난 기록으로 쓸 금액을 예측해 예정 지출 등록을 묻고, 받은 수입 · 쓴 돈도 기록 추가 · 수정을 제안해요.', points: ['말투 3가지 · 음성 질문', '바꾸는 일은 제안만, [반영]해야 저장', '거래 제목 · 메모는 AI에 보내지 않음'] },
