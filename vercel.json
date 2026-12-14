@@ -6,6 +6,7 @@
   "rewrites": [
     { "source": "/m", "destination": "/m/index.html" },
     { "source": "/m/(.*)", "destination": "/m/index.html" },
+    { "source": "/info-app", "destination": "/info-app.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

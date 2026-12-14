@@ -39,7 +39,7 @@ export function BrowserShot({ src, alt, url }: { src: string; alt: string; url?:
 export function PhoneShot({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="info-phone">
-      <Img src={src} alt={alt} ratio="780 / 1600" />
+      <Img src={src} alt={alt} ratio="var(--info-phone-ratio, 780 / 1600)" />
       <span className="info-phone-island" aria-hidden="true" />
     </div>
   );

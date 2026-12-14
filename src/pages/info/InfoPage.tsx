@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { useSearchParams } from 'react-router-dom';
 import { prefersReducedMotion, useReveal, useSmoothWheel } from '@/lib/motion';
 import { Bars, BrowserShot, IconTile, PhoneShot, Ring } from './parts';
-import type { InfoContent } from './types';
+import type { Feature, InfoContent } from './types';
 import '@/styles/info.css';
 
 const SECTIONS = [
@@ -142,6 +142,42 @@ function useAutoScroll(on: boolean, speed = 48) {
       evs.forEach((t) => window.removeEventListener(t, rest));
     };
   }, [on, speed]);
+}
+
+function FeatureGallery({ screens, name }: { screens: NonNullable<Feature['gallery']>; name: string }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+
+  const go = (step: number) => {
+    const track = viewport.current;
+    if (!track) return;
+    track.scrollTo({
+      left: step * track.clientWidth,
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+    });
+  };
+
+  return (
+    <div className="info-feature-shot info-feature-carousel reveal reveal-late" role="group" aria-label={`${name} 화면 모음`}>
+      <button type="button" className="info-carousel-prev" aria-label="이전 예산 설정 화면" disabled={index === 0} onClick={() => go(index - 1)}>‹</button>
+      <div
+        ref={viewport}
+        className="info-carousel-track"
+        onScroll={(event) => {
+          const track = event.currentTarget;
+          setIndex(Math.min(screens.length - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth))));
+        }}
+      >
+        {screens.map(({ src, label }, step) => (
+          <div key={src} className="info-carousel-slide" aria-hidden={step !== index}>
+            <PhoneShot src={src} alt={`${name} · ${label} 화면`} />
+          </div>
+        ))}
+      </div>
+      <button type="button" className="info-carousel-next" aria-label="다음 예산 설정 화면" disabled={index === screens.length - 1} onClick={() => go(index + 1)}>›</button>
+      <p className="info-carousel-caption" aria-live="polite">{index + 1} / {screens.length} · {screens[index].label}</p>
+    </div>
+  );
 }
 
 export function InfoPage({ c, variant }: { c: InfoContent; variant: 'web' | 'app' }) {
@@ -320,9 +356,13 @@ export function InfoPage({ c, variant }: { c: InfoContent; variant: 'web' | 'app
                 )}
                 {f.where && <span className="info-where">{f.where}</span>}
               </div>
-              <div className="info-feature-shot reveal reveal-late">
-                <Shot src={f.img} alt={`${f.name} 화면`} url={c.features.frame === 'browser' ? f.where : undefined} />
-              </div>
+              {f.gallery ? (
+                <FeatureGallery screens={f.gallery} name={f.name} />
+              ) : (
+                <div className="info-feature-shot reveal reveal-late">
+                  <Shot src={f.img} alt={`${f.name} 화면`} url={c.features.frame === 'browser' ? f.where : undefined} />
+                </div>
+              )}
             </article>
           ))}
         </div>

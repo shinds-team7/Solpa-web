@@ -25,6 +25,7 @@ export type Feature = {
   points?: string[];
   /** 화면 이미지. 파일이 없으면 "예시 이미지" 자리를 그린다 */
   img: string;
+  gallery?: { src: string; label: string }[];
 };
 
 export type Milestone = { date: string; title: string; desc: string };
