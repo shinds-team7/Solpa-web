@@ -14,6 +14,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.client.RestClient;
 
 import com.flexable.web.ingest.dart.DartDisclosureSource;
+import com.flexable.web.ingest.datago.DatagoClient;
+import com.flexable.web.ingest.datago.DatagoInstrumentSource;
+import com.flexable.web.ingest.datago.DatagoMarketIndexSource;
 import com.flexable.web.ingest.fake.FakeDisclosureSource;
 import com.flexable.web.ingest.fake.FakeEventOverviewWriter;
 import com.flexable.web.ingest.fake.FakeIndexSource;
@@ -30,8 +33,6 @@ import com.flexable.web.ingest.kiwoom.KiwoomInstrumentSource;
 import com.flexable.web.ingest.kiwoom.KiwoomPriceSource;
 import com.flexable.web.ingest.kiwoom.KiwoomTokenClient;
 import com.flexable.web.ingest.koreaexim.KoreaEximFxSource;
-import com.flexable.web.ingest.krx.KrxInstrumentSource;
-import com.flexable.web.ingest.krx.KrxMarketIndexSource;
 import com.flexable.web.ingest.youthcenter.YouthCenterPolicySource;
 
 /**
@@ -78,15 +79,14 @@ public class IngestConfig {
 	}
 
 	/**
-	 * 시장 띠 소스. 시세 소스 설정을 따른다. kiwoom → 코스피·코스닥(키움 ka20006)·채권지수·금(KRX)·환율 4개(한국수출입은행),
+	 * 시장 띠 소스. 시세 소스 설정을 따른다. kiwoom → 코스피·코스닥(키움 ka20006)·채권지수·금(금융위원회, 공공데이터포털)·환율 4개(한국수출입은행),
 	 * fake → 8칸 모두 가짜 값. 키가 없는 소스는 칸을 내놓지 않아 그 칸만 빠진다.
 	 */
 	@Bean
 	List<IndexSource> indexSources(IngestProperties props, MarketIndexProperties indices, KiwoomTokenClient tokens) {
 		return switch (props.priceSource()) {
 			case "kiwoom" -> List.of(new KiwoomIndexSource(http, props.kiwoom().baseUrl(), tokens, props.kiwoom().pageDelay()),
-					new KrxMarketIndexSource(http, props.krx().baseUrl(), props.krx().authKey(), indices.krxBondIndexName(), indices.krxGoldIsuCd(),
-							indices.callDelay()),
+					new DatagoMarketIndexSource(datago(props), indices.bondIndexName(), indices.goldSrtnCd(), indices.callDelay()),
 					new KoreaEximFxSource(http, indices.koreaeximBaseUrl(), indices.koreaeximAuthKey(), indices.callDelay()));
 			case "fake" -> List.of(new FakeIndexSource());
 			default -> throw new IllegalArgumentException("알 수 없는 MARKET_PRICE_SOURCE: " + props.priceSource());
@@ -188,9 +188,13 @@ public class IngestConfig {
 		};
 	}
 
+	private DatagoClient datago(IngestProperties props) {
+		return new DatagoClient(http, props.datago().baseUrl(), props.datago().serviceKey());
+	}
+
 	private InstrumentSource instruments(String name, IngestProperties props, Clock clock, KiwoomTokenClient tokens) {
 		return switch (name) {
-			case "krx" -> new KrxInstrumentSource(http, props.krx().baseUrl(), props.krx().authKey(), clock, SEOUL);
+			case "datago" -> new DatagoInstrumentSource(datago(props), clock, SEOUL);
 			case "kiwoom" -> new KiwoomInstrumentSource(http, props.kiwoom().baseUrl(), tokens, clock, SEOUL);
 			case "fake" -> new FakeInstrumentSource();
 			default -> throw new IllegalArgumentException("알 수 없는 종목 목록 소스: " + name);

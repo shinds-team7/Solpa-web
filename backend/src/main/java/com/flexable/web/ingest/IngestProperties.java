@@ -6,7 +6,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * 외부 데이터 수집 설정(worker 프로필에서만 쓴다). 키는 환경 변수(backend/.env)로만 넣는다.
- * - priceSource: kiwoom | fake, instrumentSource: krx | kiwoom | fake, instrumentFallback: kiwoom | krx | fake | none
+ * - priceSource: kiwoom | fake, instrumentSource: datago | kiwoom | fake, instrumentFallback: kiwoom | datago | fake | none
+ * - datago: 공공데이터포털 금융위원회 시세(종목 목록, 시장 띠 채권지수·금)
  * - backfillYears: 처음 받을 때 몇 년 전부터, recheckDays: 이후에는 마지막 거래일 며칠 전부터 다시 받아 정정을 반영
  * - disclosureSource: dart | fake | none (사건 근거 공시)
  * - youth: 청년 정책(소식) 수집. source: youthcenter | fake
@@ -17,18 +18,18 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties("app.ingest")
 public record IngestProperties(String priceSource, String instrumentSource, String instrumentFallback, Integer backfillYears,
-		Integer recheckDays, Boolean runOnStart, Kiwoom kiwoom, Krx krx, String disclosureSource, Dart dart, Youth youth, Gemini gemini,
+		Integer recheckDays, Boolean runOnStart, Kiwoom kiwoom, Datago datago, String disclosureSource, Dart dart, Youth youth, Gemini gemini,
 		EventOverview eventOverview, VirtualSim virtualSim, PlacementSummary placementSummary) {
 
 	public IngestProperties {
 		priceSource = priceSource == null ? "kiwoom" : priceSource;
-		instrumentSource = instrumentSource == null ? "krx" : instrumentSource;
+		instrumentSource = instrumentSource == null ? "datago" : instrumentSource;
 		instrumentFallback = instrumentFallback == null ? "none" : instrumentFallback;
 		backfillYears = backfillYears == null ? 5 : backfillYears;
 		recheckDays = recheckDays == null ? 10 : recheckDays;
 		runOnStart = runOnStart == null || runOnStart;
 		kiwoom = kiwoom == null ? new Kiwoom(null, null, null, null) : kiwoom;
-		krx = krx == null ? new Krx(null, null) : krx;
+		datago = datago == null ? new Datago(null, null) : datago;
 		disclosureSource = disclosureSource == null ? "dart" : disclosureSource;
 		dart = dart == null ? new Dart(null, null, null, null) : dart;
 		youth = youth == null ? new Youth(null, null, null, null, null, null, null) : youth;
@@ -45,9 +46,10 @@ public record IngestProperties(String priceSource, String instrumentSource, Stri
 		}
 	}
 
-	public record Krx(String baseUrl, String authKey) {
-		public Krx {
-			baseUrl = baseUrl == null || baseUrl.isBlank() ? "https://data-dbg.krx.co.kr/svc/apis" : baseUrl;
+	/** serviceKey: 공공데이터포털 인증키. Decoding 값과 Encoding 값 모두 받는다(DatagoClient가 한 번만 인코딩해 보낸다). */
+	public record Datago(String baseUrl, String serviceKey) {
+		public Datago {
+			baseUrl = baseUrl == null || baseUrl.isBlank() ? "https://apis.data.go.kr/1160100" : baseUrl;
 		}
 	}
 

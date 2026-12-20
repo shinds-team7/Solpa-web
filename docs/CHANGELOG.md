@@ -4,6 +4,10 @@
 
 형식: `- [#PR] 무엇이 바뀌었나 — 영향: 프론트·백엔드·앱·시연·전체`
 
+## 2026-12-20
+
+- [Closes #477] worker의 **종목 목록과 시장 띠 채권지수·금 제공처를 KRX Open API에서 공공데이터포털 금융위원회 시세 API로 옮긴다**(KRX Open API 서비스 종료 예정, 주식시세·증권상품시세·지수시세·일반상품시세, `DATAGO_SERVICE_KEY` 하나, 기본 `MARKET_INSTRUMENT_SOURCE=datago`, 대체 키움 그대로). `KRX_BASE_URL`·`KRX_AUTH_KEY` 삭제, `KRX_BOND_INDEX_NAME`·`KRX_GOLD_ISU_CD` → `BOND_INDEX_NAME`·`GOLD_SRTN_CD`. 채권지수·금은 하루 늦은 값(전 영업일)이 보이고 `sourceName`은 금융위원회(제공처가 바뀐 칸은 새 값이 두 개 쌓일 때까지 띠에서 빠짐). 계약 `/market/indices` 설명·[결정](decisions/2026-10-26-invest-insight-redesign.md) ⑤ 변경 기록, 응답 구조·칸·순서 그대로. 01·03 §4·product README의 금융위 시세 이용허락을 2026-12-20 공공데이터포털 페이지 기준(공공누리 제1유형·제3자 권리 포함·동일조건 변경허락, KRX 유료 구매 안내 없음)으로 고침(시연 조건 등 결정 문장은 그대로), `backend/AGENTS.md` 외부 호출 목록 KRX → 공공데이터포털 — 영향: 백엔드(서버 환경 변수)
+
 ## 2026-11-17
 
 - [#459, Closes #460] 메뉴·화면 이름 'AI 목표달성'을 **'AI 목표설계'**로 바꾸고, 로그인 회원은 `/goal` 시작 금액에 **내 시드머니(직접 고친 값 우선)를 미리 채운다**(고칠 수 있음, 비회원·0원은 빈칸 그대로). 경로·계약·정책 변화 없음 — 영향: 프론트

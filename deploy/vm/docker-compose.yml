@@ -55,7 +55,7 @@ services:
       GOAL_COACH_FREE_DAILY_LIMIT: ${GOAL_COACH_FREE_DAILY_LIMIT:-3}
       GOAL_COACH_DAILY_CAP: ${GOAL_COACH_DAILY_CAP:-300}
 
-  # 시세 수집. 키움·KRX 키를 넣은 뒤 `--profile worker`로 켠다(README).
+  # 시세 수집. 키움·공공데이터포털 키를 넣은 뒤 `--profile worker`로 켠다(README).
   worker:
     <<: *backend
     profiles: ["worker"]

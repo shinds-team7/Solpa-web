@@ -132,7 +132,7 @@ class MarketInsightServiceTest {
 				new IndexValue(AS_OF, new BigDecimal("861.25"))), "키움증권");
 		insight.saveIndex(IndexKey.KOSPI, List.of(new IndexValue(AS_OF.minusDays(1), new BigDecimal("2600.10")),
 				new IndexValue(AS_OF, new BigDecimal("2587.55"))), "키움증권");
-		insight.saveIndex(IndexKey.GOLD, List.of(new IndexValue(AS_OF, new BigDecimal("150000"))), "한국거래소"); // 하루뿐 → 빠짐
+		insight.saveIndex(IndexKey.GOLD, List.of(new IndexValue(AS_OF, new BigDecimal("150000"))), "금융위원회"); // 하루뿐 → 빠짐
 
 		var strip = insight.indices();
 		assertThat(strip.items()).extracting(InsightDtos.IndexItem::key).containsExactly(IndexKey.KOSPI, IndexKey.KOSDAQ);
@@ -156,7 +156,7 @@ class MarketInsightServiceTest {
 		MarketIndexDaily fake = new MarketIndexDaily(IndexKey.KRXBOND, AS_OF.minusDays(1));
 		fake.set(new BigDecimal("180.00"), "테스트용 가짜 지수", Instant.now());
 		MarketIndexDaily real = new MarketIndexDaily(IndexKey.KRXBOND, AS_OF);
-		real.set(new BigDecimal("191.00"), "한국거래소", Instant.now());
+		real.set(new BigDecimal("191.00"), "금융위원회", Instant.now());
 		indexRows.saveAll(List.of(fake, real));
 
 		assertThat(insight.indices().items()).extracting(InsightDtos.IndexItem::key).doesNotContain(IndexKey.KRXBOND);

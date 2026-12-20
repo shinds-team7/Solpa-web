@@ -33,9 +33,9 @@ class FallbackInstrumentSourceTest {
 
 	@Test
 	void 기본이_되는_시장은_그대로_실패한_시장만_대체_소스() {
-		FallbackInstrumentSource p = new FallbackInstrumentSource(fixed("KRX", Board.ETF), fixed("키움", null));
+		FallbackInstrumentSource p = new FallbackInstrumentSource(fixed("금융위원회", Board.ETF), fixed("키움", null));
 		InstrumentListing kospi = p.listing(Board.KOSPI);
-		assertEquals("KRX", kospi.source());
+		assertEquals("금융위원회", kospi.source());
 		assertNull(kospi.note());
 		InstrumentListing etf = p.listing(Board.ETF);
 		assertEquals("키움", etf.source());

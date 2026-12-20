@@ -2467,8 +2467,9 @@ export interface paths {
          * 상단 시장 띠(국내 지수·채권지수·금·환율 8칸). 수집 전이거나 성공한 값이 없는 칸은 items에서 빠진다
          * @description - 순서는 KOSPI·KOSDAQ·KRXBOND·GOLD·USDKRW·JPYKRW·EURKRW·CNYKRW로 고정한다. 등락률로 정렬하지 않는다(PRD §5).
          *     - KOSPI·KOSDAQ: 키움 업종일봉(ka20006) 종합지수, unit=POINT(소수 2자리).
-         *     - KRXBOND: KRX 채권지수 시세정보(idx/bon_dd_trd) 종합 지수의 총수익지수, unit=POINT(소수 2자리).
-         *     - GOLD: KRX 금시장 일별매매정보, unit=KRW_PER_GRAM(원 단위 정수).
+         *     - KRXBOND: 금융위원회 지수시세정보(공공데이터포털 getBondMarketIndex_V3) KRX 채권지수의 총수익지수, unit=POINT(소수 2자리).
+         *     - GOLD: 금융위원회 일반상품시세정보(공공데이터포털 getGoldPriceInfo_V3) 금 99.99_1kg 종가, unit=KRW_PER_GRAM(원 단위 정수).
+         *     - KRXBOND·GOLD는 기준일 다음 영업일에 올라와 전 영업일 값이 보인다. sourceName은 금융위원회(공공누리 제1유형 출처표시).
          *     - USDKRW·JPYKRW·EURKRW·CNYKRW: 한국수출입은행 현재환율 API 매매기준율, unit=KRW_PER_USD·KRW_PER_100JPY·KRW_PER_EUR·KRW_PER_CNY(소수 2자리). CNYKRW는 수출입은행 통화 코드 CNH다.
          *     - 해외 지수(나스닥100·S&P500·다우존스·니케이225)는 지수 회사 허락 전까지 보류한다(결정 ⑤). 대용 ETF·CFD로 대신하지 않는다. date는 칸마다의 기준일이다.
          *     - changeRate = (value − prevValue) ÷ prevValue, 소수 4자리 내림.
