@@ -233,7 +233,7 @@ class ContractTest {
 				IndexKey.USDKRW, new String[] { "1385.50", "1390.10" }, IndexKey.JPYKRW, new String[] { "905.12", "903.40" },
 				IndexKey.EURKRW, new String[] { "1501.30", "1498.75" }, IndexKey.CNYKRW, new String[] { "190.21", "190.55" });
 		others.forEach((key, v) -> insight.saveIndex(key, List.of(new IndexValue(dates.get(dates.size() - 2), new java.math.BigDecimal(v[0])),
-				new IndexValue(dates.getLast(), new java.math.BigDecimal(v[1]))), key == IndexKey.KRXBOND || key == IndexKey.GOLD ? "한국거래소" : "한국수출입은행"));
+				new IndexValue(dates.getLast(), new java.math.BigDecimal(v[1]))), key == IndexKey.KRXBOND || key == IndexKey.GOLD ? "금융위원회" : "한국수출입은행"));
 		// 공개 카드에는 AI 요약이 필수다. 그 밖의 선택 필드는 빈 값도 검사한다.
 		news.saveCollected(new PolicyDraft("FAKE", "c-all", "{}", "전국 청년 저축 지원", List.of(NewsCategory.FINANCE, NewsCategory.CULTURE), 19, 34,
 				Boolean.TRUE, true, null, today.minusDays(1), today.plusDays(30), false, "○○부(예시)", "https://example.com/c-all", today,

@@ -5,7 +5,7 @@ import com.flexable.web.market.Board;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** 기본 소스가 실패하거나 비면 대체 소스로 받는다(예: KRX ETF API 미승인 → 키움 종목정보). */
+/** 기본 소스가 실패하거나 비면 대체 소스로 받는다(예: 공공데이터포털 키 없음·오류 → 키움 종목정보). */
 public class FallbackInstrumentSource implements InstrumentSource {
 
 	private static final Logger log = LoggerFactory.getLogger(FallbackInstrumentSource.class);

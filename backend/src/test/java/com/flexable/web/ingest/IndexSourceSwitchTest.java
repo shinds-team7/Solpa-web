@@ -72,7 +72,7 @@ class IndexSourceSwitchTest {
 		assertThat(insight.indices().isSample()).isTrue();
 		// 채권지수는 실제 제공처 값이 이미 있어 소스가 없어도 마지막 성공 값으로 남는다
 		insight.saveIndex(IndexKey.KRXBOND, List.of(new IndexValue(TODAY.minusDays(1), new BigDecimal("190.00")),
-				new IndexValue(TODAY, new BigDecimal("191.00"))), "한국거래소");
+				new IndexValue(TODAY, new BigDecimal("191.00"))), "금융위원회");
 
 		Real kiwoom = new Real("키움증권", Set.of(IndexKey.KOSPI));
 		MarketSyncJob.Result r = new IndexSyncJob(List.of(kiwoom), insight, props, runs, clock).runOnce();

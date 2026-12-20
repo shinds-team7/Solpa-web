@@ -104,7 +104,7 @@ app:
       base-url: https://www.youthcenter.go.kr/go/ythip/getPlcy
     # worker 프로필에서만 쓴다(외부 호출은 worker만, 04 §8)
     price-source: ${MARKET_PRICE_SOURCE:kiwoom}
-    instrument-source: ${MARKET_INSTRUMENT_SOURCE:krx}
+    instrument-source: ${MARKET_INSTRUMENT_SOURCE:datago}
     instrument-fallback: ${MARKET_INSTRUMENT_FALLBACK:kiwoom}
     backfill-years: ${MARKET_BACKFILL_YEARS:5}
     recheck-days: 10
@@ -115,16 +115,17 @@ app:
       app-key: ${KIWOOM_APP_KEY:}
       secret-key: ${KIWOOM_SECRET_KEY:}
       page-delay: 250ms
-    krx:
-      base-url: ${KRX_BASE_URL:https://data-dbg.krx.co.kr/svc/apis}
-      auth-key: ${KRX_AUTH_KEY:}
-    # 시장 띠의 키움 밖 칸(price-source=kiwoom일 때). 채권지수·금은 위 KRX 키(API별 이용 신청), 환율은 수출입은행 키. 키가 없으면 그 칸은 빠진다
+    # 공공데이터포털 금융위원회 시세(종목 목록, 시장 띠 채권지수·금). 인증키는 Decoding·Encoding 값 모두 된다. 환경변수로만 넣는다(저장소 공개)
+    datago:
+      base-url: ${DATAGO_BASE_URL:https://apis.data.go.kr/1160100}
+      service-key: ${DATAGO_SERVICE_KEY:}
+    # 시장 띠의 키움 밖 칸(price-source=kiwoom일 때). 채권지수·금은 위 공공데이터포털 키, 환율은 수출입은행 키. 키가 없으면 그 칸은 빠진다
     indices:
       koreaexim-base-url: ${KOREAEXIM_BASE_URL:https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON}
       koreaexim-auth-key: ${KOREAEXIM_AUTH_KEY:}
-      # KRX 채권지수 시세정보의 지수 그룹 이름(BND_IDX_GRP_NM)과 금시장의 종목 코드(ISU_CD). 틀리면 ingest_runs 메시지에 실제 값이 나온다
-      krx-bond-index-name: ${KRX_BOND_INDEX_NAME:KRX 채권지수}
-      krx-gold-isu-cd: ${KRX_GOLD_ISU_CD:04020000}
+      # 채권지수시세의 지수명(idxNm)과 금시세의 단축코드(srtnCd). 틀리면 ingest_runs 메시지에 실제 값이 나온다
+      bond-index-name: ${BOND_INDEX_NAME:KRX 채권지수}
+      gold-srtn-cd: ${GOLD_SRTN_CD:04020000}
       call-delay: 100ms
     # 사건 근거 공시: dart | fake | none. dart는 키가 비어 있으면 공시 단계를 건너뛴다(탐지는 한다)
     disclosure-source: ${MARKET_DISCLOSURE_SOURCE:dart}

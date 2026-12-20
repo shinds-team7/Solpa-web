@@ -70,10 +70,10 @@ class IndexSyncPartialFailureTest {
 	@Test
 	void 실패한_칸은_직전_값을_유지하고_키_없는_소스의_칸은_건너뛴다() {
 		Stub fx = new Stub("한국수출입은행", Set.of(IndexKey.USDKRW, IndexKey.EURKRW), "1385.50", "1390.10");
-		Stub krx = new Stub("한국거래소", Set.of(IndexKey.GOLD), "151200", "150800");
+		Stub fsc = new Stub("금융위원회", Set.of(IndexKey.GOLD), "151200", "150800");
 		Stub noKey = new Stub("키 없는 소스", Set.of(), "1", "2"); // KRXBOND를 받을 소스가 키가 없는 경우
 		Stub later = new Stub("뒤에 둔 소스", Set.of(IndexKey.GOLD), "1", "2"); // 같은 칸은 앞 소스가 맡는다
-		IndexSyncJob job = new IndexSyncJob(List.of(noKey, fx, krx, later), insight, props, runs, clock);
+		IndexSyncJob job = new IndexSyncJob(List.of(noKey, fx, fsc, later), insight, props, runs, clock);
 
 		MarketSyncJob.Result first = job.runOnce();
 		assertThat(first.status()).isEqualTo("SUCCESS");
@@ -81,7 +81,7 @@ class IndexSyncPartialFailureTest {
 		List<IndexItem> before = insight.indices().items();
 		assertThat(before).extracting(IndexItem::key).containsExactly(IndexKey.GOLD, IndexKey.USDKRW, IndexKey.EURKRW);
 		assertThat(before.getFirst().value()).isEqualByComparingTo("150800");
-		assertThat(before.getFirst().sourceName()).isEqualTo("한국거래소");
+		assertThat(before.getFirst().sourceName()).isEqualTo("금융위원회");
 
 		fx.fail = true;
 		MarketSyncJob.Result second = job.runOnce();
@@ -90,7 +90,7 @@ class IndexSyncPartialFailureTest {
 		assertThat(runs.findFirstByJobOrderByIdDesc(IndexSyncJob.JOB).orElseThrow().getStatus()).isEqualTo("PARTIAL");
 		assertThat(insight.indices().items()).usingRecursiveFieldByFieldElementComparator().containsExactlyElementsOf(before);
 
-		krx.fail = true;
+		fsc.fail = true;
 		assertThat(job.runOnce().status()).isEqualTo("FAILED");
 		assertThat(insight.indices().items()).hasSize(3);
 	}

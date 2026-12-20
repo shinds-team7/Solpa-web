@@ -8,7 +8,7 @@
 - 금액은 원 단위 정수, 나눗셈은 내림. 계산 규칙은 README "API" 아래 계산 절과 [goal-ai.md](../docs/product/goal-ai.md)를 따른다.
 - 패키지 의존 방향은 [README "패키지"](README.md#패키지) 표를 따른다. 방향을 바꾸면 표와 `architecture/PackageDependencyTest`의 `ALLOWED`를 함께 고친다. 앱 서버 호출은 `applink` 한 곳에서만 한다.
 - DB 변경은 Flyway 새 버전 파일로만 한다. 이미 머지된 마이그레이션은 고치지 않는다. 번호는 `main`과 열린 PR의 마이그레이션 번호를 확인하고 정한다.
-- 외부 호출(앱 서버·OpenAI·키움·KRX·OpenDART)이 실패해도 핵심 기능은 동작해야 한다.
+- 외부 호출(앱 서버·OpenAI·키움·공공데이터포털·OpenDART)이 실패해도 핵심 기능은 동작해야 한다.
   - AI 안내 실패: 기본 안내와 `fallbackReason`을 돌려준다(goal-ai.md).
   - 앱 서버 장애: 저장한 마지막 값과 `sync.status: "stale"`을 돌려준다.
   - 시세 미수집: 503 `MARKET_UNAVAILABLE`을 돌려준다.

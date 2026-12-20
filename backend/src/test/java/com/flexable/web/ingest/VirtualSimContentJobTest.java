@@ -71,7 +71,7 @@ class VirtualSimContentJobTest {
 	private IngestProperties props(int batchSize, int maxCalls, int dailyCap) {
 		var g = props.gemini();
 		return new IngestProperties(props.priceSource(), props.instrumentSource(), props.instrumentFallback(), props.backfillYears(), props.recheckDays(),
-				false, props.kiwoom(), props.krx(), props.disclosureSource(), props.dart(), props.youth(),
+				false, props.kiwoom(), props.datago(), props.disclosureSource(), props.dart(), props.youth(),
 				new IngestProperties.Gemini(g.baseUrl(), g.apiKey(), g.model(), g.batchSize(), g.maxCalls(), Duration.ZERO), props.eventOverview(),
 				new IngestProperties.VirtualSim("gemini", null, null, batchSize, maxCalls, dailyCap, 2000), props.placementSummary());
 	}

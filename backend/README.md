@@ -15,7 +15,7 @@
                                                        ├─ applink ──▶ project2 /internal/v1/web-links (연동한 사용자만)
                                                        ├─ auth ──▶ 카카오·Google(소셜 로그인)
                                                        └─ ai ──▶ OpenAI(목표 안내, 키가 있을 때만)
-웹 백엔드 worker(같은 코드, worker 프로필, HTTP 없음) ──▶ 키움·KRX·OpenDART·온통청년·Gemini(소식 요약) ──▶ 같은 웹 DB
+웹 백엔드 worker(같은 코드, worker 프로필, HTTP 없음) ──▶ 키움·공공데이터포털(금융위원회)·OpenDART·온통청년·Gemini(소식 요약) ──▶ 같은 웹 DB
 ```
 
 VM 구성(nginx·api·worker·MySQL 컨테이너)은 [`deploy/vm/README.md`](../deploy/vm/README.md). 로컬은 H2 파일 DB(`local` 프로필), 테스트는 H2 메모리 DB를 쓴다.
@@ -148,8 +148,8 @@ curl http://localhost:8080/api/v1/health                    # {"status":"UP"}
 | 일봉 | `kiwoom.KiwoomPriceSource`(ka10081 주식일봉, 수정주가, `next-key` 연속조회) | `MARKET_PRICE_SOURCE=kiwoom\|fake` |
 | 사건 근거 공시 | `dart.DartDisclosureSource`(OpenDART `corpCode.xml`·`list.json`, 원문 링크 `dart.fss.or.kr`), 가짜 `fake.FakeDisclosureSource` | `MARKET_DISCLOSURE_SOURCE=dart\|fake\|none`. `DART_API_KEY`가 비어 있으면 공시 단계를 건너뛴다(탐지는 한다) |
 | 청년 정책(소식) | `youthcenter.YouthCenterPolicySource`(온통청년 오픈API, 페이지 넘김), 가짜 `fake.FakeYouthPolicySource` | `YOUTH_POLICY_SOURCE=youthcenter\|fake`. `YOUTHCENTER_API_KEY`가 비어 있으면 건너뛰고 `ingest_runs`에 "키 없음"을 남긴다 |
-| 종목 목록 | `krx.KrxInstrumentSource`(코스피·코스닥·ETF 일별매매정보 `MKTCAP`), 대체 `kiwoom.KiwoomInstrumentSource`(ka10099, 상장주식수 × 종가 어림) | `MARKET_INSTRUMENT_SOURCE`, 시장별로 실패하면 `MARKET_INSTRUMENT_FALLBACK`(예: KRX ETF API 미승인 401) |
-| 시장 띠(8칸) | 코스피·코스닥 `kiwoom.KiwoomIndexSource`(ka20006 업종일봉, `inds_cd` 001·101, 지수×100 정수 → 소수 2자리), 채권지수·금 `krx.KrxMarketIndexSource`(`idx/bon_dd_trd` 총수익지수, `gen/gold_bydd_trd` 종가 원/g), 환율 4개 `koreaexim.KoreaEximFxSource`(매매기준율, 날짜마다 한 번), 가짜 `fake.FakeIndexSource`(8칸) | `MARKET_PRICE_SOURCE`를 따른다(kiwoom → 실제 소스 셋, fake → 가짜). 키가 없는 소스의 칸은 빠진다. 해외 지수는 보류(결정 ⑤) |
+| 종목 목록 | `datago.DatagoInstrumentSource`(공공데이터포털 금융위원회 주식시세정보 `getStockPriceInfo_V3`를 `mrktCtg`로 코스피·코스닥 나눔(코넥스 제외), ETF는 증권상품시세정보 `getETFPriceInfo_V3`, 시가총액 `mrktTotAmt`), 대체 `kiwoom.KiwoomInstrumentSource`(ka10099, 상장주식수 × 종가 어림) | `MARKET_INSTRUMENT_SOURCE`, 시장별로 실패하면 `MARKET_INSTRUMENT_FALLBACK`(예: 키 없음·401·빈 목록) |
+| 시장 띠(8칸) | 코스피·코스닥 `kiwoom.KiwoomIndexSource`(ka20006 업종일봉, `inds_cd` 001·101, 지수×100 정수 → 소수 2자리), 채권지수·금 `datago.DatagoMarketIndexSource`(금융위원회 지수시세정보 `getBondMarketIndex_V3` 총수익지수 `totBnfIdxClpr`, 일반상품시세정보 `getGoldPriceInfo_V3` 종가 `clpr` 원/g. 기준일 다음 영업일 13시 이후 올라와 띠에는 전 영업일 값이 보이고, 늦게 올라온 날은 다시 받기(`recheck-days`)로 채운다), 환율 4개 `koreaexim.KoreaEximFxSource`(매매기준율, 날짜마다 한 번), 가짜 `fake.FakeIndexSource`(8칸) | `MARKET_PRICE_SOURCE`를 따른다(kiwoom → 실제 소스 셋, fake → 가짜). 키가 없는 소스의 칸은 빠진다. 해외 지수는 보류(결정 ⑤) |
 
 사건 탐지·공시 근거(`ingest.MarketEventJob`, 03 §5-3·5-4): 시세 수집이 끝나면 이어서 돈다. ① 시장 대용 종목(`MARKET_INDEX_PROXY`, 기본 KODEX 200)과 상위 목록 종목마다 저장된 전체 일봉으로 사건을 다시 찾아 `market_events`에 바꿔 넣는다(`market.EventDetector`, 03 C-8 v1). 종목 사건은 시장 영향을 뺀 초과수익률 z ≥ 3이고 하루 ±4%(ETF 3%) 이상, 또는 ±15% 이상이다. 하루 사건이 없으면 5영업일 누적 z ≥ 3.5인데, 가장 큰 하루를 빼고도 나머지 4일 누적 z ≥ 3.5여야 한다(하루에 몰린 움직임이 며칠짜리 사건으로 번지지 않게). 시장 사건(`scope=MARKET`)은 대용 종목이 하루 ±3% 이상인 날이고 대용 종목에 붙는다. 3영업일 안 사건은 합치되 한 사건은 5거래일을 넘지 않고, 종목 사건은 연도별 점수 상위 6건만 남긴다. 다시 탐지하면 같은 시작일이거나 기간이 겹치는 사건을 갱신해 id·근거를 지킨다. ② 공시 소스가 켜져 있으면 고유번호가 없는 종목만 `corpCode.xml`로 채운다. 이어 근거를 아직 찾지 않았거나 마지막 날 + 3일 전에 찾은 종목 사건마다 사건 시작 5거래일 전부터 마지막 날까지 `list.json`을 조회한다. 보고서 이름 키워드 점수(`ingest.DisclosureKeywords`: 잠정실적·공급계약·증자·합병·최대주주 변경 3점, 자기주식·배당·중대재해 2점, 대량보유·주주총회 1점 등) 순으로 사건당 5건까지 `event_sources`에 둔다. 거의 매일 나오는 임원 지분 보고는 근거로 쓰지 않는다. 시장 전체 사건은 회사 공시와 연결하지 않는다. 한 번에 `DART_MAX_CALLS`건까지 처리하고 나머지는 다음 실행에서 이어 한다. 키 문제·한도 초과(010·011·012·020·901)면 공시 단계만 멈춘다. `list.json`에는 접수 시각이 없어 "장 마감 뒤 공시는 다음 영업일 사건"을 가리지 못한다. 실행 결과는 `ingest_runs`(job=`market-events`)에 남는다.
 
@@ -190,11 +190,11 @@ curl http://localhost:8080/api/v1/health                    # {"status":"UP"}
 | `GOAL_SCENARIO_AI_DAILY_LIMIT`, `GOAL_SCENARIO_AI_PLUS_DAILY_LIMIT`, `GOAL_SCENARIO_AI_DAILY_CAP` | 목표 시나리오(policies §7-6): 회원당 KST 하루 시나리오 보기 무료·플러스 횟수(실결제 전에는 모두 무료 한도, 같은 조건 다시 보기는 차감 없음), worker가 조합·유형 해설을 미리 만드는 서비스 전체 하루 AI 호출 상한. 키는 `OPENAI_API_KEY`(없으면 데모 조합) | `5`, `10`, `300` |
 | `GOAL_SCENARIO_AI_LOG_REJECTED` | 목표 시나리오 AI 문구가 검사에 걸리면 걸린 칸의 문구를 서버 로그에 남김(policies §7-6). 원인을 찾을 때만 켜고 끝나면 끈다. 바꾸면 api 재시작 필요 | `false` |
 | `MARKET_TOP_LIMIT` | 시장마다 시가총액 상위 몇 종목을 보여 주고 계산·수집할지 | `100` |
-| `MARKET_PRICE_SOURCE`, `MARKET_INSTRUMENT_SOURCE`, `MARKET_INSTRUMENT_FALLBACK` | worker 수집 소스(위 표) | `kiwoom`, `krx`, `kiwoom` |
+| `MARKET_PRICE_SOURCE`, `MARKET_INSTRUMENT_SOURCE`, `MARKET_INSTRUMENT_FALLBACK` | worker 수집 소스(위 표) | `kiwoom`, `datago`, `kiwoom` |
 | `MARKET_BACKFILL_YEARS`, `MARKET_SYNC_ON_START`, `MARKET_SYNC_CRON` | 처음 받을 기간, 켜질 때 한 번 돌지, 정기 실행 시각(Asia/Seoul) | `5`, `true`, `0 30 18 * * MON-FRI` |
 | `KIWOOM_BASE_URL`, `KIWOOM_APP_KEY`, `KIWOOM_SECRET_KEY` | 키움 REST API(모의투자는 `https://mockapi.kiwoom.com`) | `https://api.kiwoom.com`, 없음 |
-| `KRX_BASE_URL`, `KRX_AUTH_KEY` | KRX 정보데이터시스템 Open API(API마다 이용 신청) | `https://data-dbg.krx.co.kr/svc/apis`, 없음 |
-| `KRX_BOND_INDEX_NAME`, `KRX_GOLD_ISU_CD` | 시장 띠 채권지수 그룹 이름(`BND_IDX_GRP_NM`)·금 종목 코드(`ISU_CD`). 틀리면 `ingest_runs` 메시지에 실제 값이 나온다 | `KRX 채권지수`, `04020000` |
+| `DATAGO_BASE_URL`, `DATAGO_SERVICE_KEY` | 공공데이터포털 금융위원회 시세 API(주식시세·증권상품시세·지수시세·일반상품시세 4개 활용신청, 공공누리 제1유형 출처표시). 인증키는 Decoding·Encoding 값 모두 된다(한 번만 인코딩해 보냄) | `https://apis.data.go.kr/1160100`, 없음 |
+| `BOND_INDEX_NAME`, `GOLD_SRTN_CD` | 시장 띠 채권지수 지수명(`idxNm`)·금 단축코드(`srtnCd`). 틀리면 `ingest_runs` 메시지에 실제 값이 나온다 | `KRX 채권지수`, `04020000` |
 | `KOREAEXIM_BASE_URL`, `KOREAEXIM_AUTH_KEY` | 시장 띠 환율: 한국수출입은행 현재환율 API(AP01). 키가 비어 있으면 환율 칸만 빠진다 | `https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON`, 없음 |
 | `MARKET_INDEX_PROXY` | 사건 탐지에서 시장 전체로 보는 종목 코드(코스피200 추종 ETF) | `069500` |
 | `YOUTH_POLICY_SOURCE`, `YOUTHCENTER_BASE_URL`, `YOUTHCENTER_API_KEY` | 청년 정책 수집 소스(`youthcenter`·`fake`), 온통청년 주소·오픈API 인증키(youthcenter.go.kr에서 발급) | `youthcenter`, `https://www.youthcenter.go.kr`, 없음 |

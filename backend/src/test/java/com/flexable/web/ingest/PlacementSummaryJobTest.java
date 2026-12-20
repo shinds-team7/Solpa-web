@@ -144,7 +144,7 @@ class PlacementSummaryJobTest {
 
 	private IngestProperties props(String source, int batchSize, int maxCalls, int dailyCap) {
 		return new IngestProperties(props.priceSource(), props.instrumentSource(), props.instrumentFallback(), props.backfillYears(), props.recheckDays(), false,
-				props.kiwoom(), props.krx(), source, props.dart(), props.youth(), props.gemini(), props.eventOverview(), props.virtualSim(),
+				props.kiwoom(), props.datago(), source, props.dart(), props.youth(), props.gemini(), props.eventOverview(), props.virtualSim(),
 				new IngestProperties.PlacementSummary("gemini", null, null, batchSize, maxCalls, dailyCap, false));
 	}
 

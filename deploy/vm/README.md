@@ -112,7 +112,7 @@ sudo logrotate -d /etc/logrotate.d/rsyslog   # 문법 확인
 
 ## 시세 수집(worker)
 
-`.env`에 키움·KRX 키를 넣은 뒤 `docker compose --profile worker up -d`. 끄려면 `docker compose stop worker`. 켜질 때 한 번 수집하고(`MARKET_SYNC_ON_START`), 이후 평일 18:30 KST에 수집한 뒤 사건 탐지·공시 근거를 이어 돈다(`backend/README.md`).
+`.env`에 키움·공공데이터포털(`DATAGO_SERVICE_KEY`) 키를 넣은 뒤 `docker compose --profile worker up -d`. 끄려면 `docker compose stop worker`. 켜질 때 한 번 수집하고(`MARKET_SYNC_ON_START`), 이후 평일 18:30 KST에 수집한 뒤 사건 탐지·공시 근거를 이어 돈다(`backend/README.md`).
 
 시세 수집 바로 뒤와 매시 10분에 목표 시나리오 유형 해설을 미리 만든다(#417, `GoalTypeRoleJob`). 지금 자료에 맞는 해설이 있으면 AI를 부르지 않고, 없을 때만 `OPENAI_API_KEY`로 유형마다 한 번 부른다(서비스 전체 하루 상한 `GOAL_SCENARIO_AI_DAILY_CAP`에 셈). 키가 없으면 건너뛰고, 요청은 지금처럼 AI가 유형 해설까지 쓴다. 결과는 `docker compose logs worker | grep "goal type roles"`로 본다.
 
@@ -140,4 +140,4 @@ api·worker는 같은 `.env`를 `env_file`로 함께 읽는다(비밀 값이 컨
 
 ## 바깥 연결
 
-api는 카카오·Google(로그인), 앱 서버(앱 연동, 매일 03:20 일일 확인 포함), OpenAI(목표 안내, `OPENAI_API_KEY`가 있을 때만)를, worker는 키움·KRX·OpenDART(사건 근거 공시, `DART_API_KEY`가 있을 때만)·한국수출입은행(시장 띠 환율, `KOREAEXIM_AUTH_KEY`가 있을 때만, `oapi.koreaexim.go.kr`)을 HTTPS로 부른다. VM에서 나가는 연결이 막혀 있으면 해당 기능만 실패한다(`curl -sI https://kauth.kakao.com`으로 확인).
+api는 카카오·Google(로그인), 앱 서버(앱 연동, 매일 03:20 일일 확인 포함), OpenAI(목표 안내, `OPENAI_API_KEY`가 있을 때만)를, worker는 키움·공공데이터포털(종목 목록·시장 띠 채권지수·금, `apis.data.go.kr`)·OpenDART(사건 근거 공시, `DART_API_KEY`가 있을 때만)·한국수출입은행(시장 띠 환율, `KOREAEXIM_AUTH_KEY`가 있을 때만, `oapi.koreaexim.go.kr`)을 HTTPS로 부른다. VM에서 나가는 연결이 막혀 있으면 해당 기능만 실패한다(`curl -sI https://kauth.kakao.com`으로 확인).
